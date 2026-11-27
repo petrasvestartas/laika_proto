@@ -1,6 +1,6 @@
-# Session Proto
+# Laika Proto
 
-Protobuf schemas for Session geometry kernel.
+Protobuf schemas for the Laika geometry kernel.
 
 ## Build
 
