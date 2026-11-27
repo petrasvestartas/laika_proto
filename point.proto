@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package laika_proto;
+
+import "color.proto";
+
+// Point message representing a 3D point with metadata
+message Point {
+  string guid = 1;        // Unique identifier
+  string name = 2;        // Point identifier/name
+  double x = 3;           // X coordinate
+  double y = 4;           // Y coordinate
+  double z = 5;           // Z coordinate
+  double width = 6;       // Point diameter in pixels for display
+  Color pointcolor = 7;   // Color of the point
+  reserved 8;  // was: Xform xform - transforms now live only on Session
+
+  // Whether a viewer draws it. Written only when false: older files read back visible.
+  optional bool is_visible = 9;
+  // Whether a viewer keeps it from being moved or edited. Written only when true.
+  optional bool is_locked = 10;
+}

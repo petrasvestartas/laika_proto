@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package laika_proto;
+
+import "graph_vertex.proto";
+import "graph_edge.proto";
+
+// Graph message representing a graph data structure
+message Graph {
+  string name = 1;                      // Graph name
+  string guid = 2;                      // Unique identifier
+  map<string, Vertex> vertices = 3;     // vertex_name -> Vertex
+  repeated Edge edges = 4;              // List of edges
+  int32 vertex_count = 5;               // Vertex counter
+  int32 edge_count = 6;                 // Edge counter
+  map<string, double> default_vertex_attributes = 7;  // Default vertex attributes
+  map<string, double> default_edge_attributes = 8;    // Default edge attributes
+}

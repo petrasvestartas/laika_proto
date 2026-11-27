@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package laika_proto;
+
+import "color.proto";
+
+// Matrix message representing an NxM matrix
+message Matrix {
+  string guid = 1;            // Unique identifier
+  string name = 2;            // Matrix name
+  int32 rows = 3;             // Number of rows
+  int32 cols = 4;             // Number of columns
+  repeated double data = 5;   // Row-major flat data, length = rows * cols
+  Color mincolor = 6;         // Cell colour at the smallest non-zero entry
+  Color maxcolor = 7;         // Cell colour at the largest non-zero entry
+  Color zerocolor = 8;        // Cell colour of a zero entry
+  Color textcolor = 9;        // Colour of the values written in the cells
+  Color linecolor = 10;       // Colour of the cell edges and the title
+  double cell = 11;           // Edge length of one square cell
+}

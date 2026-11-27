@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package laika_proto;
+
+import "objects.proto";
+import "tree.proto";
+import "graph.proto";
+import "boundingbox.proto";
+import "xform.proto";
+import "interaction.proto";
+
+// One tree node/object's local placement. Transforms live in this central Session
+// table, but every value is LOCAL to its tree parent; geometry types carry no
+// transformation member. A map is deliberately avoided because map iteration order
+// is unspecified, and this repo requires byte-identical output across languages.
+message XformEntry {
+  string guid = 1;   // Guid of the object this transform places
+  Xform xform = 2;   // LOCAL transform relative to the tree parent, not a WORLD transform
+}
+
+// The interactions of one graph edge, keyed like XformEntry for the same reason.
+message InteractionEntry {
+  string guid = 1;                       // Guid of the graph edge
+  repeated Interaction interactions = 2; // The edge's interactions, in insertion order
+}
+
+// Session message representing a complete session with geometry and hierarchy
+message Session {
+  string name = 1;          // Session name
+  string guid = 2;          // Unique identifier
+  Objects objects = 3;      // Collection of all geometry objects
+  Tree tree = 4;            // Tree hierarchy structure
+  Graph graph = 5;          // Graph relationships
+  repeated BoundingBox bvh_boxes = 6;  // Simplified BVH representation (AABBs)
+  repeated XformEntry xforms = 7;      // Central table of LOCAL transforms in Session::order() sequence, identity omitted
+  Objects definitions = 8;             // Shared geometry instances place, each in its own frame; absent when there is none
+  repeated InteractionEntry interactions = 9;  // Interactions per graph edge, in edge-guid order
+}

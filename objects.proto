@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package laika_proto;
+
+import "point.proto";
+import "line.proto";
+import "plane.proto";
+import "boundingbox.proto";
+import "polyline.proto";
+import "pointcloud.proto";
+import "mesh.proto";
+import "nurbscurve.proto";
+import "nurbssurface.proto";
+import "brep.proto";
+import "element.proto";
+import "instance_ref.proto";
+import "sheet.proto";
+
+// Component message for custom domain objects (e.g. FloorBuilder, WallBuilder)
+// Allows external packages to store arbitrary serializable objects in a Session.
+message Component {
+  string type_name = 1;  // class name, e.g. "FloorBuilder"
+  string guid = 2;       // unique identifier
+  string name = 3;       // human-readable name
+  string json_data = 4;  // custom fields serialized as JSON string
+}
+
+// Objects message representing a collection of all geometry types
+message Objects {
+  string name = 1;                          // Objects collection name
+  string guid = 2;                          // Unique identifier
+  repeated Point points = 3;                // Collection of points
+  repeated Line lines = 4;                  // Collection of lines
+  repeated Plane planes = 5;                // Collection of planes
+  repeated BoundingBox bboxes = 6;          // Collection of bounding boxes
+  repeated Polyline polylines = 7;          // Collection of polylines
+  repeated PointCloud pointclouds = 8;      // Collection of point clouds
+  repeated Mesh meshes = 9;                 // Collection of meshes
+  repeated NurbsCurve nurbscurves = 12;     // Collection of NURBS curves
+  repeated NurbsSurface nurbssurfaces = 13; // Collection of NURBS surfaces
+  repeated BRep breps = 14;                 // Collection of BReps
+  repeated Element elements = 15;           // Collection of elements
+  repeated Component components = 16;       // Collection of custom domain objects
+  repeated Sheet sheets = 17;               // Collection of sheets
+  repeated InstanceRef instances = 18;      // Instances; each places a definition of Session.definitions
+}

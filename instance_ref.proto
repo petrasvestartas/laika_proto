@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package laika_proto;
+
+import "xform.proto";
+import "color.proto";
+import "element.proto";
+
+// InstanceRef message: a block reference that places a definition by a transform
+message InstanceRef {
+  string guid = 1;              // Unique identifier
+  string name = 2;              // Instance name
+  string definition_guid = 3;   // Guid of the definition this instance places
+  Xform xform = 4;              // Outside-Session placement; inside one the LOCAL placement is stored centrally in Session.xforms
+  Color color = 5;              // Per-instance color, written only when flags has FLAG_COLOR
+  uint32 flags = 6;             // Bits: 1 hidden, 2 locked, 4 color overrides the definition's
+  repeated ElementFeature features = 7;  // Per-instance features in the definition frame
+}

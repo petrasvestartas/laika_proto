@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package laika_proto;
+
+import "point.proto";
+import "vector.proto";
+
+// BoundingBox message representing an oriented bounding box
+message BoundingBox {
+  Point center = 1;       // Center point of the box
+  Vector x_axis = 2;      // X-axis direction (orthogonal)
+  Vector y_axis = 3;      // Y-axis direction (orthogonal)
+  Vector z_axis = 4;      // Z-axis direction (orthogonal)
+  Vector half_size = 5;   // Half-extents along each axis
+  string guid = 6;        // Unique identifier
+  string name = 7;        // Bounding box name
+  reserved 8;  // was: Xform xform - transforms now live only on Session
+
+  // Whether a viewer draws it. Written only when false: older files read back visible.
+  optional bool is_visible = 9;
+  // Whether a viewer keeps it from being moved or edited. Written only when true.
+  optional bool is_locked = 10;
+}

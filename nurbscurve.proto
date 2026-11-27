@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package laika_proto;
+
+import "color.proto";
+
+// NurbsCurve message representing a Non-Uniform Rational B-Spline curve
+message NurbsCurve {
+  string guid = 1;                // Unique identifier
+  string name = 2;                // Curve name
+  int32 dimension = 3;            // Dimension (typically 3)
+  bool is_rational = 4;           // Whether curve is rational (has weights)
+  int32 order = 5;                // Order of the curve (degree + 1)
+  int32 cv_count = 6;             // Number of control vertices
+  int32 cv_stride = 7;            // Stride between control points
+  repeated double nurbsknots = 8;      // NurbsKnot vector
+  repeated double cvs = 9;        // Control vertices (flat array)
+  double width = 10;              // Line width for display
+  repeated Color pointcolors = 11; // Point colors (RGBA)
+  reserved 12;  // was: Xform xform - transforms now live only on Session
+  repeated Color linecolors = 13;  // Line colors (RGBA)
+  int32 arrowhead = 14;           // Arrowhead ends (0=none, 1=start, 2=end, 3=both)
+
+  // Whether a viewer draws it. Written only when false: older files read back visible.
+  optional bool is_visible = 15;
+  // Whether a viewer keeps it from being moved or edited. Written only when true.
+  optional bool is_locked = 16;
+}
