@@ -35,4 +35,5 @@ message Session {
   repeated XformEntry xforms = 7;      // Central table of LOCAL transforms in Session::order() sequence, identity omitted
   Objects definitions = 8;             // Shared geometry instances place, each in its own frame; absent when there is none
   repeated InteractionEntry interactions = 9;  // Interactions per graph edge, in edge-guid order
+  uint32 version = 10;                 // Format version: 0 before it was written (nested Tree.root), 1 flat Tree.nodes
 }

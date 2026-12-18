@@ -11,4 +11,5 @@ message TreeNode {
   string parent_guid = 3;               // GUID of parent node (empty for root)
   repeated TreeNode children = 4;       // Child nodes
   Color color = 5;                      // Optional display color (used for layer nodes)
+  uint32 parent_index = 6;              // Index of the parent in Tree.nodes; unused for the root, nodes[0], and in the nested form
 }

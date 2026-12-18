@@ -8,5 +8,6 @@ import "treenode.proto";
 message Tree {
   string guid = 1;          // Unique identifier
   string name = 2;          // Tree name
-  TreeNode root = 3;        // Root node of the tree
+  TreeNode root = 3;        // Root node with nested children; only read, from files written before nodes
+  repeated TreeNode nodes = 4;  // Every node in preorder without children, each naming its parent by parent_index
 }
