@@ -6,6 +6,7 @@ import "color.proto";
 import "nurbssurface.proto";
 import "nurbscurve.proto";
 import "point.proto";
+import "vector.proto";
 
 // TopAbs_Orientation: carried by the parent -> child reference, never by the shape.
 enum BRepOrientation {
@@ -21,21 +22,86 @@ message BRepRef {
   BRepOrientation orientation = 2;
 }
 
-// BRep_TVertex
+// Geom_Curve kinds.
+enum BRepCurveKind {
+  CURVE_NURBS = 0;
+  CURVE_LINE = 1;
+  CURVE_CIRCLE = 2;
+  CURVE_ELLIPSE = 3;
+  CURVE_PARABOLA = 4;
+  CURVE_HYPERBOLA = 5;
+}
+
+// Geom_Curve kept as its kind in its true parameter t over [t0, t1], with e(t) = cos t x + sin t y:
+// line origin + t x; circle origin + radius e(t); ellipse origin + radius cos t x + minor sin t y;
+// parabola origin + t t / (4 radius) x + t y; hyperbola origin + radius cosh t x + minor sinh t y.
+// A NURBS curve is in nurbs alone. A pcurve lies in the plane (u, v, 0) of its surface's parameters.
+message BRepCurve {
+  BRepCurveKind kind = 1;
+  NurbsCurve nurbs = 2;
+  Point origin = 3;
+  Vector x = 4;
+  Vector y = 5;
+  double radius = 6;
+  double minor = 7;
+  double t0 = 8;
+  double t1 = 9;
+}
+
+// Geom_Surface kinds.
+enum BRepSurfaceKind {
+  SURFACE_NURBS = 0;
+  SURFACE_PLANE = 1;
+  SURFACE_CYLINDER = 2;
+  SURFACE_CONE = 3;
+  SURFACE_SPHERE = 4;
+  SURFACE_TORUS = 5;
+  SURFACE_REVOLUTION = 6;
+  SURFACE_EXTRUSION = 7;
+}
+
+// Geom_Surface kept as its kind in its true parameters over [u0, u1] x [v0, v1], with e(u) = cos u x + sin u y:
+// plane origin + u x + v y; cylinder origin + radius e(u) + v z; cone origin + (radius + v sin minor) e(u) + v cos minor z;
+// sphere origin + radius cos v e(u) + radius sin v z; torus origin + (radius + minor cos v) e(u) + minor sin v z;
+// revolution the profile turned about the axis z through origin by u; extrusion the profile moved by v along z.
+// A NURBS surface is in nurbs alone.
+message BRepSurface {
+  BRepSurfaceKind kind = 1;
+  NurbsSurface nurbs = 2;
+  Point origin = 3;
+  Vector x = 4;
+  Vector y = 5;
+  Vector z = 6;
+  double radius = 7;
+  double minor = 8;
+  double u0 = 9;
+  double u1 = 10;
+  double v0 = 11;
+  double v1 = 12;
+  BRepCurve profile = 13;
+}
+
+// BRep_TVertex: guid and attributes_json (a JSON object) give it an identity of its own.
 message BRepVertex {
   Point point = 1;
   double tolerance = 2;
+  string guid = 3;
+  string attributes_json = 4;
 }
 
 // BRep_CurveOnSurface / BRep_CurveOnClosedSurface: curve_2d_index_2 is the pcurve of the
-// REVERSED use of the edge on a closed surface (seam); -1 otherwise.
+// REVERSED use of the edge on a closed surface (seam); -1 otherwise. range and range_2 (two
+// values, or none for the whole pcurve) are the parts of the pcurves in use.
 message BRepCurveOnSurface {
   int32 surface_index = 1;
   int32 curve_2d_index = 2;
   int32 curve_2d_index_2 = 3;
+  repeated double range = 4;
+  repeated double range_2 = 5;
 }
 
-// BRep_TEdge: curve_3d_index is -1 for a degenerated edge (pole/apex).
+// BRep_TEdge: curve_3d_index is -1 for a degenerated edge (pole/apex); range (two values, or
+// none for the whole curve) is the part of the 3D curve the edge runs over.
 message BRepEdge {
   int32 curve_3d_index = 1;
   int32 start_vertex = 2;
@@ -43,6 +109,9 @@ message BRepEdge {
   double tolerance = 4;
   bool degenerated = 5;
   repeated BRepCurveOnSurface pcurves = 6;
+  repeated double range = 7;
+  string guid = 8;
+  string attributes_json = 9;
 }
 
 // TopoDS_TWire
@@ -56,6 +125,8 @@ message BRepFace {
   repeated BRepRef wires = 2;
   double tolerance = 3;
   Color facecolor = 4;
+  string guid = 5;
+  string attributes_json = 6;
 }
 
 // TopoDS_TShell
@@ -68,7 +139,18 @@ message BRepSolid {
   repeated BRepRef shells = 1;
 }
 
-// TopoDS_Compound: the free shapes are those no parent references.
+// The exact geometry of a BRep whose top-level pools hold it as NURBS: its surfaces and curves
+// as their kinds and its edges (identity left at the top level) with their ranges; the
+// vertex, wire, face, shell and solid tables are the top level's.
+message BRepExact {
+  repeated BRepCurve curves_2d = 1;
+  repeated BRepCurve curves_3d = 2;
+  repeated BRepSurface surfaces = 3;
+  repeated BRepEdge edges = 4;
+}
+
+// TopoDS_Compound: the free shapes are those no parent references. The pools hold NURBS, which
+// every reader takes; exact, when present, holds the same BRep with analytic geometry.
 message BRep {
   string guid = 1;
   string name = 2;
@@ -89,4 +171,7 @@ message BRep {
   optional bool is_visible = 15;
   // Whether a viewer keeps it from being moved or edited. Written only when true.
   optional bool is_locked = 16;
+  // Length unit of the coordinates, such as "mm"; empty when unknown.
+  string units = 17;
+  BRepExact exact = 18;
 }
